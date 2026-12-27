@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A2Z Learn Academy — 3D Science Lab (v9)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 14px;
+    }
+    .app { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.75rem;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg button, .btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .seg button.active { background: var(--accent); color: #fff; }
+    .btn { border: 1px solid var(--border); background: var(--surface-2); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active { background: var(--accent-2); color: #052e16; border-color: var(--accent-2); }
+
+    canvas.lab-canvas {
+      width: 100%;
+      height: 390px;
+      display: block;
+      border-radius: 12px;
+      background: #060d1f;
+      border: 1px solid var(--border);
+      touch-action: manipulation;
+    }
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .sliders-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .what-if {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--warn);
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-size: 0.94rem;
+    }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .mission-box {
+      padding: 13px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .mission-done { border-color: var(--accent-2); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: var(--surface-2); }
+
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+    .faq-q { width: 100%; text-align: left; padding: 11px 14px; background: var(--surface-2); color: var(--text); border: none; font-weight: 700; cursor: pointer; }
+    .faq-a { padding: 11px 14px; display: none; font-size: 0.93rem; }
+    .faq-item.open .faq-a { display: block; }
+
+    .oneliner {
+      padding: 10px 13px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .trick-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--accent-2);
+      margin-top: 10px;
+    }
+
+    .chat-log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 12px; max-width: 85%; font-size: 0.92rem; }
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
+
+    .quiz-meta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .q-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--surface-2); }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      margin-top: 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .opt-btn.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>A2Z Learn Academy <span class="badge">v9</span></h1>
+        <p id="brandSub">Rahul Vishwakarma • Ram Gulam Tola, Deoria • 8707841107</p>
+      </div>
+      <div class="controls-row">
+        <div class="seg" id="langSwitch">
+          <button data-lang="hi" class="active">हिंदी</button>
+          <button data-lang="en">English</button>
+          <button data-lang="hinglish">Hinglish</button>
+        </div>
+        <button class="btn" id="themeBtn">🌙 Dark</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="selector-grid">
+        <div>
+          <label id="lblClass">1. Class</label>
+          <select id="selClass">
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8" selected>Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10">Class 10</option>
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblSubject">2. Subject</label>
+          <select id="selSubject">
+            <option value="science" selected>Science</option>
+            <option value="maths" disabled>Maths (Coming Soon)</option>
+            <option value="sst" disabled>Social Science (Coming Soon)</option>
+            <option value="english" disabled>English (Coming Soon)</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblBranch">3. Branch</label>
+          <select id="selBranch"></select>
+        </div>
+        <div>
+          <label id="lblChapter">4. Chapter</label>
+          <select id="selChapter"></select>
+        </div>
+        <div>
+          <label id="lblTopic">5. Topic</label>
+          <select id="selTopic"></select>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabBar"></nav>
+
+    <main id="panelContainer"></main>
+  </div>
+
+  <script>
+    const I18N = {
+      hi: {
+        brandSub: "राहुल विश्वकर्मा • राम गुलाम टोला, देवरिया • 8707841107",
+        lblClass: "1. कक्षा चुनें", lblSubject: "2. विषय", lblBranch: "3. शाखा", lblChapter: "4. अध्याय", lblTopic: "5. टॉपिक",
+        tabs: ["3D लैब", "पूरी व्याख्या", "डाउट्स (FAQ)", "AI पूछें", "शॉर्ट नोट्स", "वन-लाइनर व ट्रिक्स", "क्विज़ (MCQs)"],
+        play: "▶ चलाएँ", pause: "⏸ रोकें", reset: "↺ रीसेट", labelsOn: "🏷️ लेबल: चालू", labelsOff: "🏷️ लेबल: बंद",
+        whatIf: "क्या होगा अगर? (Live Effect)", mission: "NEP करके सीखो (Hands-On Mission)", realLife: "रोज़मर्रा की ज़िंदगी से जुड़ाव",
+        score: "स्कोर", timer: "समय", shuffle: "शफ़ल", resetQuiz: "रीसेट क्विज़", mistakesOnly: "सिर्फ़ ग़लत प्रश्न",
+        markRule: "नियम: सही +1, ग़लत -1/3", askPlaceholder: "अपना डाउट यहाँ लिखें...", send: "भेजें"
+      },
+      en: {
+        brandSub: "Rahul Vishwakarma • Ram Gulam Tola, Deoria • 8707841107",
+        lblClass: "1. Select Class", lblSubject: "2. Subject", lblBranch: "3. Branch", lblChapter: "4. Chapter", lblTopic: "5. Topic",
+        tabs: ["3D Lab", "Explanation", "Doubts (FAQ)", "Ask AI", "Short Notes", "One-Liners & Tricks", "Quiz (MCQs)"],
+        play: "▶ Play", pause: "⏸ Pause", reset: "↺ Reset", labelsOn: "🏷️ Labels: ON", labelsOff: "🏷️ Labels: OFF",
+        whatIf: "What If? (Live Effect)", mission: "NEP Hands-On Mission", realLife: "Real-Life Connection",
+        score: "Score", timer: "Timer", shuffle: "Shuffle", resetQuiz: "Reset Quiz", mistakesOnly: "Mistakes Only",
+        markRule: "Rule: +1 Correct, -1/3 Wrong", askPlaceholder: "Type your science doubt...", send: "Send"
+      },
+      hinglish: {
+        brandSub: "Rahul Vishwakarma • Ram Gulam Tola, Deoria • 8707841107",
+        lblClass: "1. Class chunein", lblSubject: "2. Subject", lblBranch: "3. Branch", lblChapter: "4. Chapter", lblTopic: "5. Topic",
+        tabs: ["3D Lab", "Full Explanation", "Doubts (FAQ)", "Ask AI", "Short Notes", "One-Liners & Tricks", "Quiz (MCQs)"],
+        play: "▶ Play", pause: "⏸ Pause", reset: "↺ Reset", labelsOn: "🏷️ Labels: ON", labelsOff: "🏷️ Labels: OFF",
+        whatIf: "What If? (Live Effect)", mission: "NEP Karke Seekho Mission", realLife: "Real-Life Connection",
+        score: "Score", timer: "Timer", shuffle: "Shuffle", resetQuiz: "Reset Quiz", mistakesOnly: "Sirf Galat Sawal",
+        markRule: "Rule: Sahi +1, Galat -1/3", askPlaceholder: "Apna doubt yahan type karein...", send: "Bhejein"
+      }
+    };
+
+    const PLANETS = [
+      { name: { hi: "बुध", en: "Mercury", hinglish: "Mercury (Budh)" }, r: 34, size: 4.2, speed: 4.1, color: "#94a3b8", type: "Inner" },
+      { name: { hi: "शुक्र", en: "Venus", hinglish: "Venus (Shukra)" }, r: 52, size: 6.2, speed: 3.0, color: "#f59e0b", type: "Inner" },
+      { name: { hi: "पृथ्वी", en: "Earth", hinglish: "Earth (Prithvi)" }, r: 72, size: 6.8, speed: 2.3, color: "#38bdf8", type: "Inner" },
+      { name: { hi: "मंगल", en: "Mars", hinglish: "Mars (Mangal)" }, r: 92, size: 5.2, speed: 1.8, color: "#ef4444", type: "Inner" },
+      { name: { hi: "बृहस्पति", en: "Jupiter", hinglish: "Jupiter (Brihaspati)" }, r: 124, size: 12.5, speed: 1.15, color: "#eab308", type: "Outer" },
+      { name: { hi: "शनि", en: "Saturn", hinglish: "Saturn (Shani)" }, r: 154, size: 10.5, speed: 0.85, color: "#fde047", type: "Outer", ring: true },
+      { name: { hi: "अरुण", en: "Uranus", hinglish: "Uranus (Arun)" }, r: 178, size: 8.2, speed: 0.62, color: "#22d3ee", type: "Outer", ring: true },
+      { name: { hi: "वरुण", en: "Neptune", hinglish: "Neptune (Varun)" }, r: 198, size: 8.0, speed: 0.5, color: "#3b82f6", type: "Outer" }
+    ];
+
+    const ELEMENTS = {
+      1: { sym: "H", name: "Hydrogen", cfg: "1", val: "1" },
+      2: { sym: "He", name: "Helium", cfg: "2", val: "0" },
+      6: { sym: "C", name: "Carbon", cfg: "2, 4", val: "4" },
+      7: { sym: "N", name: "Nitrogen", cfg: "2, 5", val: "3" },
+      8: { sym: "O", name: "Oxygen", cfg: "2, 6", val: "2" },
+      11: { sym: "Na", name: "Sodium", cfg: "2, 8, 1", val: "1" },
+      17: { sym: "Cl", name: "Chlorine", cfg: "2, 8, 7", val: "1" },
+      20: { sym: "Ca", name: "Calcium", cfg: "2, 8, 8, 2", val: "2" }
+    };
+
+    const DATA = {
+      physics: {
+        label: { hi: "भौतिकी (Physics)", en: "Physics", hinglish: "Physics" },
+        chapters: {
+          solar: {
+            label: { hi: "सौर मंडल", en: "Solar System", hinglish: "Solar System" },
+            topics: {
+              planets8: {
+                title: { hi: "8 ग्रह और कक्षीय गति", en: "8 Planets & Orbital Motion", hinglish: "8 Planets & Orbital Motion" },
+                labType: "solar",
+                explanation: {
+                  hi: "हमारे सौर मंडल में सूर्य के चारों ओर 8 ग्रह (बुध, शुक्र, पृथ्वी, मंगल, बृहस्पति, शनि, अरुण, वरुण) गुरुत्वाकर्षण बल के कारण दीर्घवृत्ताकार कक्षाओं में घूमते हैं। मंगल और बृहस्पति के बीच क्षुद्रग्रह पेटी (Asteroid Belt) होती है।",
+                  en: "Our Solar System has 8 planets orbiting the Sun due to gravity, separated into inner rocky planets and outer gas/ice giants with an asteroid belt between Mars and Jupiter.",
+                  hinglish: "Solar System mein Sun ke chaaron taraf 8 planets gravity ki wajah se ghoomte hain. Mars aur Jupiter ke beech Asteroid Belt hoti hai."
+                },
+                notes: ["सूर्य सौर मंडल के द्रव्यमान का 99.8% भाग रखता है।", "आंतरिक ग्रह (Budh–Mangal) पथरीले होते हैं।", "बाहरी ग्रह (Brihaspati–Varun) बड़े व गैसीय/बर्फीले हैं।"],
+                oneliners: ["सबसे छोटा व तेज़ ग्रह: बुध (Mercury)", "सबसे बड़ा ग्रह: बृहस्पति (Jupiter)", "छल्लों वाला प्रसिद्ध ग्रह: शनि (Saturn)"],
+                trick: "MVEM JSUN — My Very Educated Mother Just Served Us Nachos",
+                faqs: [
+                  { q: "क्या प्लूटो अब ग्रह है?", a: "नहीं, 2006 में IAU ने इसे बौना ग्रह (Dwarf Planet) घोषित किया।" },
+                  { q: "सूर्य के पास वाला ग्रह तेज़ क्यों घूमता है?", a: "गुरुत्वाकर्षण बल दूरी घटने पर बढ़ता है।" }
+                ],
+                mission: { hi: "स्पीड स्लाइडर को 2.0x से ऊपर करके देखें कि कक्षाएँ कितनी तेज़ घूमती हैं।", en: "Move Speed slider above 2.0x to observe faster orbits.", hinglish: "Speed slider ko 2.0x se upar karke dekhein." },
+                realLife: "उपग्रहों (Satellites) की कक्षाएँ भी इसी गुरुत्वाकर्षण संतुलन पर टिकी हैं।",
+                quiz: [
+                  { q: "सौर मंडल में कुल कितने ग्रह हैं?", opts: ["7", "8", "9", "10"], ans: 1, exp: "सौर मंडल में 8 ग्रह हैं।" },
+                  { q: "मंगल और बृहस्पति के बीच क्या है?", opts: ["उल्का", "क्षुद्रग्रह पेटी", "धूमकेतु", "चाँद"], ans: 1, exp: "Asteroid Belt मंगल और बृहस्पति के बीच है।" }
+                ]
+              },
+              pendulum: {
+                title: { hi: "सरल लोलक (Simple Pendulum)", en: "Simple Pendulum", hinglish: "Simple Pendulum" },
+                labType: "pendulum",
+                explanation: {
+                  hi: "एक भार (bob) को भारहीन धागे से लटकाकर थोड़ा विस्थापित करने पर वह आवर्त गति करता है। आवर्तकाल T = 2π√(L/g) लंबाई पर निर्भर करता है।",
+                  en: "A simple pendulum oscillates under gravity with time period T = 2π√(L/g), independent of bob mass for small angles.",
+                  hinglish: "Simple pendulum ka time period T = 2π√(L/g) hota hai; chhote angle par mass ka asar nahi padta."
+                },
+                notes: ["माध्य स्थिति पर गतिज ऊर्जा (KE) अधिकतम होती है।", "चरम स्थिति पर स्थितिज ऊर्जा (PE) अधिकतम होती है।", "चाँद पर g कम होने से आवर्तकाल बढ़ जाता है।"],
+                oneliners: ["T = 2π√(L/g)", "लंबाई 4 गुना करने पर T दोगुना होता है।", "घड़ियों में लोलक का उपयोग होता है।"],
+                trick: "L badhega -> T badhega; g badhega -> T ghatega.",
+                faqs: [
+                  { q: "क्या बॉब का द्रव्यमान बदलने से आवर्तकाल बदलता है?", a: "आदर्श स्थिति में नहीं।" }
+                ],
+                mission: { hi: "लंबाई को 160 px पर सेट करके देखें कि झूलने की गति कैसे बदलती है।", en: "Set Length to 160 px and compare swing motion.", hinglish: "Length ko 160 px set karke swing dekhein." },
+                realLife: "पेंडुलम घड़ियाँ और भूकंपमापी (Seismograph) इसी सिद्धांत पर काम करते हैं।",
+                quiz: [
+                  { q: "सरल लोलक का सूत्र क्या है?", opts: ["T=2π√(L/g)", "T=g/L", "T=πL", "T=2gL"], ans: 0, exp: "T = 2π√(L/g) सही है।" },
+                  { q: "माध्य स्थिति पर क्या अधिकतम होता है?", opts: ["PE", "KE", "दोनों शून्य", "ताप"], ans: 1, exp: "Mean position पर Kinetic Energy अधिकतम होती है।" }
+                ]
+              }
+            }
+          }
+        }
+      },
+      chemistry: {
+        label: { hi: "रसायन विज्ञान (Chemistry)", en: "Chemistry", hinglish: "Chemistry" },
+        chapters: {
+          atom: {
+            label: { hi: "परमाणु संरचना", en: "Atomic Structure", hinglish: "Atomic Structure" },
+            topics: {
+              bohr: {
+                title: { hi: "बोहर परमाणु मॉडल (K, L, M, N)", en: "Bohr Atomic Model", hinglish: "Bohr Atomic Model" },
+                labType: "atom",
+                explanation: {
+                  hi: "परमाणु के केंद्र में प्रोटॉन और न्यूट्रॉन होते हैं, जबकि इलेक्ट्रॉन निश्चित ऊर्जा स्तरों (K, L, M, N) में चक्कर लगाते हैं।",
+                  en: "Protons and neutrons sit in the nucleus while electrons orbit in quantized K, L, M, N shells.",
+                  hinglish: "Nucleus mein protons/neutrons hote hain aur electrons K, L, M, N shells mein ghoomte hain."
+                },
+                notes: ["K शेल में अधिकतम 2 इलेक्ट्रॉन आते हैं।", "L शेल में अधिकतम 8 इलेक्ट्रॉन आते हैं।", "संयोजकता (Valency) रासायनिक अभिक्रिया तय करती है।"],
+                oneliners: ["प्रोटॉन: + आवेश", "न्यूट्रॉन: उदासीन", "इलेक्ट्रॉन: - आवेश"],
+                trick: "2n² नियम से शेल की क्षमता निकालें।",
+                faqs: [{ q: "कार्बन की परमाणु संख्या क्या है?", a: "6 (इलेक्ट्रॉन विन्यास 2, 4)।" }],
+                mission: { hi: "तत्व को Carbon (6) या Oxygen (8) पर बदलकर शेल देखें।", en: "Switch element to Carbon (6) or Oxygen (8).", hinglish: "Element ko Carbon (6) ya Oxygen (8) par set karein." },
+                realLife: "आयनिक और सहसंयोजक बंध (Ionic/Covalent bonds) इसी इलेक्ट्रॉन वितरण से बनते हैं।",
+                quiz: [
+                  { q: "K शेल में अधिकतम कितने इलेक्ट्रॉन होते हैं?", opts: ["2", "8", "18", "32"], ans: 0, exp: "2(1)² = 2।" },
+                  { q: "न्यूट्रॉन पर कौन-सा आवेश होता है?", opts: ["धन", "ऋण", "कोई नहीं", "दोनों"], ans: 2, exp: "न्यूट्रॉन उदासीन होता है।" }
+                ]
+              }
+            }
+          }
+        }
+      },
+      biology: {
+        label: { hi: "जीव विज्ञान (Biology)", en: "Biology", hinglish: "Biology" },
+        chapters: {
+          cell: {
+            label: { hi: "कोशिका संरचना", en: "Cell Structure", hinglish: "Cell Structure" },
+            topics: {
+              cell3d: {
+                title: { hi: "पादप व जंतु कोशिका (3D)", en: "Plant & Animal Cell (3D)", hinglish: "Plant & Animal Cell (3D)" },
+                labType: "cell",
+                explanation: {
+                  hi: "कोशिका जीवन की संरचनात्मक व क्रियात्मक इकाई है। पादप कोशिका में कोशिका भित्ति (Cell Wall) व हरित लवक (Chloroplast) होते हैं, जो जंतु कोशिका में नहीं होते।",
+                  en: "The cell is the basic unit of life. Plant cells have a rigid cell wall and chloroplasts; animal cells do not.",
+                  hinglish: "Cell life ki basic unit hai. Plant cell mein Cell Wall aur Chloroplast hote hain."
+                },
+                notes: ["माइटोकॉन्ड्रिया को 'पावरहाउस' कहते हैं।", "केंद्रक (Nucleus) कोशिका को नियंत्रित करता है।", "क्लोरोप्लास्ट प्रकाश संश्लेषण करता है।"],
+                oneliners: ["कोशिका की खोज: रॉबर्ट हुक (1665)", "ATP ऊर्जा मुद्रा है", "राइबोसोम प्रोटीन बनाते हैं"],
+                trick: "P-C-W: Plant = Chloroplast + Cell Wall.",
+                faqs: [{ q: "जंतु कोशिका में सेल वॉल क्यों नहीं होती?", a: "उसे कठोर सहारे की जगह लचीली गति चाहिए।" }],
+                mission: { hi: "Plant और Animal मोड बदलकर Mitochondria पर क्लिक करें।", en: "Toggle Plant/Animal and click Mitochondria.", hinglish: "Plant/Animal switch karke Mitochondria dekhein." },
+                realLife: "हमारे शरीर के ऊतक (Tissues) और अंग (Organs) करोड़ों कोशिकाओं से बने हैं।",
+                quiz: [
+                  { q: "कोशिका का पावरहाउस किसे कहते हैं?", opts: ["केंद्रक", "माइटोकॉन्ड्रिया", "राइबोसोम", "रिक्तिका"], ans: 1, exp: "Mitochondria ATP बनाता है।" },
+                  { q: "प्रकाश संश्लेषण किसमें होता है?", opts: ["क्लोरोप्लास्ट", "लाइसोसोम", "सेंट्रोसोम", "झिल्ली"], ans: 0, exp: "Chloroplast में chlorophyll होता है।" }
+                ]
+              }
+            }
+          }
+        }
+      }
+    };
+
+    const state = {
+      lang: "hi",
+      theme: "light",
+      branch: "physics",
+      chapter: "solar",
+      topic: "planets8",
+      tab: 0,
+      playing: true,
+      showLabels: true,
+      speed: 1.0,
+      length: 130,
+      gravity: 9.8,
+      elementZ: 6,
+      cellType: "plant",
+      organelle: "mitochondria",
+      angle: 0,
+      quizAnswers: {},
+      quizOrder: [0, 1],
+      mistakesOnly: false,
+      seconds: 60,
+      chat: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function getTopicObj() {
+      const b = DATA[state.branch];
+      const c = b.chapters[state.chapter] || Object.values(b.chapters)[0];
+      return c.topics[state.topic] || Object.values(c.topics)[0];
+    }
+
+    function syncSelectors() {
+      const t = I18N[state.lang];
+      $("brandSub").textContent = t.brandSub;
+      $("lblClass").textContent = t.lblClass;
+      $("lblSubject").textContent = t.lblSubject;
+      $("lblBranch").textContent = t.lblBranch;
+      $("lblChapter").textContent = t.lblChapter;
+      $("lblTopic").textContent = t.lblTopic;
+
+      const branchSel = $("selBranch");
+      branchSel.innerHTML = Object.entries(DATA).map(([k, v]) => `<option value="${k}" ${k === state.branch ? "selected" : ""}>${v.label[state.lang]}</option>`).join("");
+
+      const chapters = DATA[state.branch].chapters;
+      if (!chapters[state.chapter]) state.chapter = Object.keys(chapters)[0];
+      const chapSel = $("selChapter");
+      chapSel.innerHTML = Object.entries(chapters).map(([k, v]) => `<option value="${k}" ${k === state.chapter ? "selected" : ""}>${v.label[state.lang]}</option>`).join("");
+
+      const topics = chapters[state.chapter].topics;
+      if (!topics[state.topic]) state.topic = Object.keys(topics)[0];
+      const topicSel = $("selTopic");
+      topicSel.innerHTML = Object.entries(topics).map(([k, v]) => `<option value="${k}" ${k === state.topic ? "selected" : ""}>${v.title[state.lang]}</option>`).join("");
+    }
+
+    function renderTabs() {
+      const labels = I18N[state.lang].tabs;
+      $("tabBar").innerHTML = labels.map((lbl, i) => `<button class="tab-btn ${state.tab === i ? "active" : ""}" data-tab="${i}">${lbl}</button>`).join("");
+      $("tabBar").querySelectorAll("button").forEach((btn) => {
+        btn.onclick = () => { state.tab = Number(btn.dataset.tab); renderPanel(); };
+      });
+    }
+
+    function renderPanel() {
+      renderTabs();
+      const topic = getTopicObj();
+      const t = I18N[state.lang];
+      const container = $("panelContainer");
+
+      if (state.tab === 0) {
+        container.innerHTML = `
+          <section class="card">
+            <canvas id="labCanvas" class="lab-canvas" width="960" height="390"></canvas>
+            <div class="lab-toolbar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn primary" id="togglePlay">${state.playing ? t.pause : t.play}</button>
+                <button class="btn" id="resetLab">${t.reset}</button>
+                <button class="btn" id="toggleLabels">${state.showLabels ? t.labelsOn : t.labelsOff}</button>
+              </div>
+              <div class="chips" id="modeChips"></div>
+            </div>
+            <div class="sliders-box" id="slidersBox"></div>
+            <div class="what-if" id="whatIfBox"></div>
+          </section>
+          <section class="card">
+            <div class="mission-grid">
+              <div class="mission-box mission-done">
+                <strong>${t.mission}</strong>
+                <p style="margin-top:6px;">${topic.mission[state.lang]}</p>
+              </div>
+              <div class="mission-box">
+                <strong>${t.realLife}</strong>
+                <p style="margin-top:6px;">${topic.realLife}</p>
+              </div>
+            </div>
+          </section>
+        `;
+        setupLabControls(topic);
+      } else if (state.tab === 1) {
+        container.innerHTML = `<section class="card"><h3>${topic.title[state.lang]}</h3><p style="margin-top:10px;">${topic.explanation[state.lang]}</p></section>`;
+      } else if (state.tab === 2) {
+        container.innerHTML = `<section class="card">${topic.faqs.map((f, idx) => `<div class="faq-item ${idx === 0 ? "open" : ""}"><button class="faq-q">${f.q}</button><div class="faq-a">${f.a}</div></div>`).join("")}</section>`;
+        container.querySelectorAll(".faq-q").forEach((b) => b.onclick = () => b.parentElement.classList.toggle("open"));
+      } else if (state.tab === 3) {
+        container.innerHTML = `
+          <section class="card">
+            <div class="chat-log" id="chatLog">${state.chat.map((m) => `<div class="msg ${m.role}">${m.text}</div>`).join("")}</div>
+            <div style="display:flex;gap:8px;">
+              <input id="chatInput" placeholder="${t.askPlaceholder}" />
+              <button class="btn primary" id="chatSend">${t.send}</button>
+            </div>
+          </section>
+        `;
+        const send = () => {
+          const val = $("chatInput").value.trim();
+          if (!val) return;
+          state.chat.push({ role: "user", text: val });
+          state.chat.push({ role: "ai", text: `${topic.title[state.lang]}: ${topic.explanation[state.lang]}` });
+          renderPanel();
+        };
+        $("chatSend").onclick = send;
+        $("chatInput").onkeydown = (e) => { if (e.key === "Enter") send(); };
+      } else if (state.tab === 4) {
+        container.innerHTML = `<section class="card"><ul style="padding-left:18px;">${topic.notes.map((n) => `<li style="margin-bottom:8px;">${n}</li>`).join("")}</ul></section>`;
+      } else if (state.tab === 5) {
+        const colors = ["#fde68a", "#bae6fd", "#bbf7d0", "#fecdd3"];
+        container.innerHTML = `
+          <section class="card">
+            ${topic.oneliners.map((line, i) => `<div class="oneliner" style="background:${colors[i % colors.length]}">${line}</div>`).join("")}
+            <div class="trick-box"><strong>Trick:</strong> ${topic.trick}</div>
+          </section>
+        `;
+      } else if (state.tab === 6) {
+        renderQuiz(topic);
+      }
+    }
+
+    function setupLabControls(topic) {
+      $("togglePlay").onclick = () => { state.playing = !state.playing; renderPanel(); };
+      $("resetLab").onclick = () => { state.angle = 0; state.speed = 1; renderPanel(); };
+      $("toggleLabels").onclick = () => { state.showLabels = !state.showLabels; renderPanel(); };
+
+      const chips = $("modeChips");
+      const sliders = $("slidersBox");
+      const whatIf = $("whatIfBox");
+
+      if (topic.labType === "solar") {
+        sliders.innerHTML = `<div><label>Speed (${state.speed.toFixed(1)}x)</label><input type="range" min="0.2" max="3" step="0.1" value="${state.speed}" id="spdRange" /></div>`;
+        $("spdRange").oninput = (e) => { state.speed = Number(e.target.value); renderPanel(); };
+        whatIf.innerHTML = `<strong>${I18N[state.lang].whatIf}:</strong> ${state.speed > 1.5 ? "तेज़ कक्षीय गति — ग्रह अधिक तेज़ी से परिक्रमा कर रहे हैं।" : "संतुलित गति — सभी 8 ग्रह अपनी कक्षा में हैं।"}`;
+        chips.innerHTML = PLANETS.map((p) => `<span class="chip">${p.name[state.lang]}</span>`).join("");
+      } else if (topic.labType === "pendulum") {
+        sliders.innerHTML = `
+          <div><label>Length (${state.length} px)</label><input type="range" min="70" max="190" step="5" value="${state.length}" id="lenRange" /></div>
+          <div><label>Gravity (${state.gravity} m/s²)</label><input type="range" min="1.6" max="24.8" step="0.2" value="${state.gravity}" id="gRange" /></div>
+        `;
+        $("lenRange").oninput = (e) => { state.length = Number(e.target.value); renderPanel(); };
+        $("gRange").oninput = (e) => { state.gravity = Number(e.target.value); renderPanel(); };
+        const T = (2 * Math.PI * Math.sqrt(state.length / (state.gravity * 10))).toFixed(2);
+        whatIf.innerHTML = `<strong>${I18N[state.lang].whatIf}:</strong> T ≈ ${T}s (g = ${state.gravity})`;
+      } else if (topic.labType === "atom") {
+        const zs = Object.keys(ELEMENTS);
+        chips.innerHTML = zs.map((z) => `<button class="chip ${Number(z) === state.elementZ ? "active" : ""}" data-z="${z}">${ELEMENTS[z].sym} (${z})</button>`).join("");
+        chips.querySelectorAll("button").forEach((b) => b.onclick = () => { state.elementZ = Number(b.dataset.z); renderPanel(); });
+        const el = ELEMENTS[state.elementZ];
+        whatIf.innerHTML = `<strong>${I18N[state.lang].whatIf}:</strong> ${el.name} (${el.sym}) • Config: ${el.cfg} • Valency: ${el.val}`;
+      } else if (topic.labType === "cell") {
+        chips.innerHTML = `
+          <button class="chip ${state.cellType === "plant" ? "active" : ""}" id="cPlant">Plant Cell</button>
+          <button class="chip ${state.cellType === "animal" ? "active" : ""}" id="cAnimal">Animal Cell</button>
+          <button class="chip ${state.organelle === "mitochondria" ? "active" : ""}" id="oMito">Mitochondria</button>
+          <button class="chip ${state.organelle === "nucleus" ? "active" : ""}" id="oNuc">Nucleus</button>
+        `;
+        $("cPlant").onclick = () => { state.cellType = "plant"; renderPanel(); };
+        $("cAnimal").onclick = () => { state.cellType = "animal"; renderPanel(); };
+        $("oMito").onclick = () => { state.organelle = "mitochondria"; renderPanel(); };
+        $("oNuc").onclick = () => { state.organelle = "nucleus"; renderPanel(); };
+        whatIf.innerHTML = `<strong>${I18N[state.lang].whatIf}:</strong> ${state.cellType === "plant" ? "Rigid Cell Wall + Chloroplast active" : "Flexible Bilayer Membrane active"} • Focus: ${state.organelle}`;
+      }
+    }
+
+    function renderQuiz(topic) {
+      const t = I18N[state.lang];
+      let correct = 0, wrong = 0;
+      topic.quiz.forEach((q, i) => {
+        if (state.quizAnswers[i] === undefined) return;
+        if (state.quizAnswers[i] === q.ans) correct++; else wrong++;
+      });
+      const score = (correct - wrong / 3).toFixed(2);
+      const list = state.mistakesOnly ? state.quizOrder.filter((i) => state.quizAnswers[i] !== undefined && state.quizAnswers[i] !== topic.quiz[i].ans) : state.quizOrder;
+
+      $("panelContainer").innerHTML = `
+        <section class="card">
+          <div class="quiz-meta">
+            <div><strong>${t.score}: ${score}</strong> • <small>${t.markRule}</small></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn" id="shuffleQ">${t.shuffle}</button>
+              <button class="btn" id="mistakesQ">${t.mistakesOnly}</button>
+              <button class="btn" id="resetQ">${t.resetQuiz}</button>
+            </div>
+          </div>
+          ${list.map((qIdx) => {
+            const q = topic.quiz[qIdx];
+            const picked = state.quizAnswers[qIdx];
+            return `
+              <div class="q-card">
+                <div><strong>Q${qIdx + 1}. ${q.q}</strong></div>
+                ${q.opts.map((opt, oIdx) => {
+                  let cls = "opt-btn";
+                  if (picked !== undefined) {
+                    if (oIdx === q.ans) cls += " correct";
+                    else if (oIdx === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-q="${qIdx}" data-o="${oIdx}">${opt}</button>`;
+                }).join("")}
+                ${picked !== undefined ? `<div style="margin-top:8px;font-size:0.88rem;">${q.exp}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `;
+      $("panelContainer").querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.onclick = () => {
+          state.quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          renderQuiz(topic);
+        };
+      });
+      $("shuffleQ").onclick = () => { state.quizOrder = [...state.quizOrder].sort(() => Math.random() - 0.5); renderQuiz(topic); };
+      $("mistakesQ").onclick = () => { state.mistakesOnly = !state.mistakesOnly; renderQuiz(topic); };
+      $("resetQ").onclick = () => { state.quizAnswers = {}; state.mistakesOnly = false; renderQuiz(topic); };
+    }
+
+    function drawFrame() {
+      const canvas = $("labCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const topic = getTopicObj();
+
+        if (topic.labType === "solar") {
+          const cx = w / 2, cy = h / 2;
+          ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+          ctx.fillStyle = "#facc15"; ctx.fill();
+          PLANETS.forEach((p, idx) => {
+            const scaleR = p.r * 0.86;
+            ctx.beginPath(); ctx.arc(cx, cy, scaleR, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(148,163,184,0.28)"; ctx.stroke();
+            const ang = state.angle * p.speed * 0.45 + idx;
+            const px = cx + Math.cos(ang) * scaleR;
+            const py = cy + Math.sin(ang) * scaleR;
+            ctx.beginPath(); ctx.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color; ctx.fill();
+            if (p.ring) {
+              ctx.beginPath(); ctx.ellipse(px, py, p.size * 1.9, p.size * 0.55, -0.35, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(253,224,71,0.75)"; ctx.stroke();
+            }
+            if (state.showLabels) {
+              ctx.fillStyle = "#e2e8f0"; ctx.font = "11px sans-serif";
+              ctx.fillText(p.name[state.lang], px + p.size + 3, py + 3);
+            }
+          });
+        } else if (topic.labType === "pendulum") {
+          const pivotX = w / 2, pivotY = 48;
+          const theta = Math.sin(state.angle * 2.2) * 0.55;
+          const bobX = pivotX + Math.sin(theta) * state.length;
+          const bobY = pivotY + Math.cos(theta) * state.length;
+          ctx.fillStyle = "#94a3b8"; ctx.fillRect(pivotX - 90, pivotY - 12, 180, 12);
+          ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(bobX, bobY);
+          ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.beginPath(); ctx.arc(bobX, bobY, 20, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8"; ctx.fill();
+          if (state.showLabels) {
+            ctx.fillStyle = "#f8fafc"; ctx.font = "13px sans-serif";
+            ctx.fillText("Bob", bobX + 26, bobY + 5);
+          }
+        } else if (topic.labType === "atom") {
+          const cx = w / 2, cy = h / 2;
+          const el = ELEMENTS[state.elementZ];
+          ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+          ctx.fillStyle = "#f97316"; ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif";
+          ctx.fillText(el.sym, cx - 10, cy + 5);
+          const shells = el.cfg.split(",").map((n) => Number(n.trim()));
+          shells.forEach((count, sIdx) => {
+            const rad = 56 + sIdx * 34;
+            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(56,189,248,0.45)"; ctx.stroke();
+            for (let e = 0; e < count; e++) {
+              const a = state.angle * (1.8 - sIdx * 0.25) + (e * Math.PI * 2) / count;
+              ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, 5.5, 0, Math.PI * 2);
+              ctx.fillStyle = "#34d399"; ctx.fill();
+            }
+          });
+        } else if (topic.labType === "cell") {
+          const cx = w / 2, cy = h / 2;
+          ctx.beginPath();
+          if (state.cellType === "plant") {
+            ctx.roundRect(cx - 230, cy - 135, 460, 270, 26);
+            ctx.fillStyle = "rgba(34,197,94,0.22)"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 6;
+          } else {
+            ctx.ellipse(cx, cy, 225, 132, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(56,189,248,0.18)"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 5;
+          }
+          ctx.fill(); ctx.stroke();
+
+          ctx.beginPath(); ctx.arc(cx - 45, cy, 46, 0, Math.PI * 2);
+          ctx.fillStyle = state.organelle === "nucleus" ? "#f43f5e" : "#818cf8"; ctx.fill();
+          if (state.showLabels) { ctx.fillStyle = "#fff"; ctx.font = "12px sans-serif"; ctx.fillText("Nucleus", cx - 72, cy + 4); }
+
+          ctx.beginPath(); ctx.ellipse(cx + 105, cy - 35, 36, 18, -0.3, 0, Math.PI * 2);
+          ctx.fillStyle = state.organelle === "mitochondria" ? "#fbbf24" : "#f59e0b"; ctx.fill();
+          if (state.showLabels) { ctx.fillStyle = "#0f172a"; ctx.fillText("Mito", cx + 90, cy - 31); }
+
+          if (state.cellType === "plant") {
+            ctx.beginPath(); ctx.ellipse(cx + 95, cy + 52, 34, 17, 0.2, 0, Math.PI * 2);
+            ctx.fillStyle = "#16a34a"; ctx.fill();
+            if (state.showLabels) { ctx.fillStyle = "#fff"; ctx.fillText("Chloroplast", cx + 62, cy + 56); }
+          }
+        }
+      }
+      if (state.playing) state.angle += 0.016 * state.speed;
+      requestAnimationFrame(drawFrame);
+    }
+
+    $("langSwitch").querySelectorAll("button").forEach((b) => {
+      b.onclick = () => {
+        state.lang = b.dataset.lang;
+        $("langSwitch").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        syncSelectors(); renderPanel();
+      };
+    });
+    $("themeBtn").onclick = () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      $("themeBtn").textContent = state.theme === "light" ? "🌙 Dark" : "☀️ Light";
+    };
+    $("selBranch").onchange = (e) => { state.branch = e.target.value; state.quizAnswers = {}; syncSelectors(); renderPanel(); };
+    $("selChapter").onchange = (e) => { state.chapter = e.target.value; state.quizAnswers = {}; syncSelectors(); renderPanel(); };
+    $("selTopic").onchange = (e) => { state.topic = e.target.value; state.quizAnswers = {}; renderPanel(); };
+
+    syncSelectors();
+    renderPanel();
+    drawFrame();
+  </script>
+</body>
+</html>
